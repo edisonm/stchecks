@@ -212,6 +212,9 @@ type_message_prop(Loc-PIL) -->
 
 ignore_predicate(assertion_head(_, _, _, _, _, _, _), assertions).
 ignore_predicate(_, M) :- ignore_module(M).
+ignore_predicate(head(_), M) :-
+    '$load_context_module'(File, M, _),
+    module_property(neck, file(File)).
 
 ignore_module(extend_args).
 
