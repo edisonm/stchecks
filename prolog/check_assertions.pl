@@ -211,10 +211,19 @@ type_message_prop(Loc-PIL) -->
     Loc, ['In assertions of ~q:'-[PIC], nl].
 
 ignore_predicate(assertion_head(_, _, _, _, _, _, _), assertions).
+ignore_predicate(skip_head_hook(_, _), mark_preds).
 ignore_predicate(_, M) :- ignore_module(M).
 ignore_predicate(head(_), M) :-
     '$load_context_module'(File, M, _),
     module_property(neck, file(File)).
+
+ignore_goal(true).
+ignore_goal(fail).
+ignore_goal(!).
+ignore_goal(_=_).
+ignore_goal(_ \= _).
+ignore_goal(_ == _).
+ignore_goal(_ \== _).
 
 ignore_module(extend_args).
 
@@ -231,6 +240,8 @@ ignore_predicate(M:Call) :- ignore_predicate(Call, M).
 
 :- meta_predicate collect_violations(0,0,+).
 collect_violations(M:Goal, Caller, From) :-
+    % Skip this trival goal
+    \+ ignore_goal(Goal),
     % For now skip all declarations, although we only need to skip assertions
     Caller \= _:'<declaration>',
     \+ ignore_predicate(Caller),
